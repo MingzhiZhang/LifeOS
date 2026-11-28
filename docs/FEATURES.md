@@ -73,6 +73,7 @@ Three original clay-style companions: **Mochi** (a bouncy orange mochi cat), **B
 - **One task tree**: goal → project (papers included) → step → today's to-do. Every to-do shows its trail; click any part to go there.
   - Links inherited from a parent show lighter, e.g. a to-do for a step belongs to that step's project.
   - A project page keeps its steps and its tagged to-dos apart, and progress follows the steps.
+  - **Overview** (bottom of Roadmap, or Projects → Overview): the whole tree on one page, expandable, tick things right there; projects not under a goal are listed apart.
   - Deleting a project archives its steps (they neither vanish nor flood Today). Deleting a paper, goal, step or plan clears links to it.
 
 ## How small things move big goals

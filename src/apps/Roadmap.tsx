@@ -1,3 +1,4 @@
+import { TaskTree } from './TaskTree';
 import { openWeek } from './DayXp';
 import { open } from '../os/router';
 import { LifeSettingsModal } from './LifeSettings';
@@ -19,7 +20,7 @@ import { useMetrics } from '../store/hooks';
 import type { KeyResult, KrKind, KrMetric } from '../store/types';
 
 /** Open the Roadmap scrolled to a section: the goals timeline or Life in weeks (used by desktop tiles). */
-export function openRoadmap(section: 'goals' | 'weeks') {
+export function openRoadmap(section: 'goals' | 'weeks' | 'tree') {
   try {
     sessionStorage.setItem('lifeos:roadmap-section', section);
   } catch {
@@ -156,6 +157,10 @@ export function Roadmap() {
             )}
           </Card>
         </div>
+      </div>
+
+      <div className="rm-sec" data-rm="tree">
+        <TaskTree onEditGoal={(m) => setEdit(m)} />
       </div>
 
       <MilestoneEditor value={edit} onClose={() => setEdit(null)} />

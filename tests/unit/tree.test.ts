@@ -170,3 +170,31 @@ describe('project templates', () => {
     }
   });
 });
+
+describe('overview', () => {
+  it('goal → project → steps (with their to-dos) → tagged to-dos; loose projects apart', async () => {
+    const { overview } = await import('../../src/store/tree');
+    const p = project('Thesis');
+    const q = project('Side');
+    goal('Graduate', p);
+    const s1 = once({ title: 'Ch.3', projectId: p, step: true });
+    once({ title: 'Ch.4', projectId: p, step: true });
+    once({ title: 'write 3.1', projectId: p, step: false, forStep: s1 });
+    once({ title: 'email prof', projectId: p, step: false });
+    actions.toggleQuest(once({ title: 'old', projectId: p, step: false })); // done: left out
+    const o = overview(S());
+    expect(o.goals).toHaveLength(1);
+    const n = o.goals[0].projects[0];
+    expect(n.project.id).toBe(p);
+    expect(n.steps.map((x) => [x.step.title, x.todos.map((t) => t.title)])).toEqual([['Ch.3', ['write 3.1']], ['Ch.4', []]]);
+    expect(n.todos.map((t) => t.title)).toEqual(['email prof']);
+    expect(o.loose.map((x) => x.project.id)).toEqual([q]);
+  });
+  it('hides finished projects unless asked', async () => {
+    const { overview } = await import('../../src/store/tree');
+    const p = project('Done one');
+    actions.setProjectStatus(p, 'done');
+    expect(overview(S()).loose).toHaveLength(0);
+    expect(overview(S(), { showDone: true }).loose).toHaveLength(1);
+  });
+});

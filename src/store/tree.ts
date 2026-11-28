@@ -164,3 +164,49 @@ export function repairLinks(d: State): number {
   }
   return problems.length;
 }
+
+/* ------------------------------------------------------------------ */
+/* The whole tree at once (Roadmap → Overview)                         */
+/* ------------------------------------------------------------------ */
+
+export interface ProjectNode {
+  project: Project;
+  steps: { step: Quest; todos: Quest[] }[]; // open steps first; each with the open to-dos that advance it
+  todos: Quest[]; // open to-dos tagged with the project (not tied to a step)
+  papers: Paper[];
+  done: number;
+  total: number;
+  pct: number | null; // by steps
+}
+export interface GoalNode {
+  goal: Milestone;
+  projects: ProjectNode[];
+  direct: Quest[]; // open quests linked straight to the goal, outside its projects
+}
+
+/**
+ * Goals → projects → steps → today's to-dos. A project tied to several open goals shows under each;
+ * projects tied to no open goal are listed as `loose`. Finished projects are left out unless asked.
+ */
+export function overview(s: State, opts: { showDone?: boolean } = {}): { goals: GoalNode[]; loose: ProjectNode[] } {
+  const live = (q: Quest) => !q.archived && q.kind === 'once';
+  const node = (p: Project): ProjectNode => {
+    const t = projectTree(s, p.id);
+    const forStep = (id: string) => s.quests.filter((q) => live(q) && !q.doneAt && q.forStep === id);
+    const steps = [...t.steps]
+      .sort((a, b) => Number(!!a.doneAt) - Number(!!b.doneAt) || (a.due ?? '9').localeCompare(b.due ?? '9'))
+      .map((step) => ({ step, todos: step.doneAt ? [] : forStep(step.id) }));
+    return { project: p, steps, todos: t.todos.filter((q) => !q.doneAt && !q.forStep), papers: t.papers, done: t.done, total: t.total, pct: t.pct };
+  };
+  const shown = s.projects.filter((p) => opts.showDone || p.status !== 'done');
+  const openGoals = s.milestones.filter((m) => m.status !== 'done');
+  const goals: GoalNode[] = openGoals.map((g) => {
+    const projects = shown.filter((p) => g.projectId === p.id).map(node);
+    const inProjects = new Set(projects.map((p) => p.project.id));
+    const direct = s.quests.filter((q) => !q.archived && q.goalId === g.id && !(q.kind === 'once' && q.doneAt) && !(q.projectId && inProjects.has(q.projectId)));
+    return { goal: g, projects, direct };
+  });
+  const placed = new Set(openGoals.map((g) => g.projectId).filter(Boolean));
+  const loose = shown.filter((p) => !placed.has(p.id)).map(node);
+  return { goals, loose };
+}
