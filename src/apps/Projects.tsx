@@ -93,6 +93,9 @@ export function Projects() {
           <p className="muted">{L('论文、工作、生活里的事，都可以是一个项目。在这里直接开始专注；任务、计划、目标、论文、专注时间和收入都会汇总到这里。', 'Papers, work, life — anything can be a project. Start focusing right here; tasks, plans, goals, papers, focus time and income all roll up here.')}</p>
         </div>
         <div className="app-head-actions">
+          <Button variant="ghost" icon="route" onClick={() => void import('./Roadmap').then((m) => m.openRoadmap('tree'))}>
+            {L('全景', 'Overview')}
+          </Button>
           <Button
             variant="primary"
             icon="plus"
