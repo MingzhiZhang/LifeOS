@@ -1,3 +1,4 @@
+import { CiteForecast } from './CiteForecast';
 import { useEffect, useMemo, useState } from 'react';
 import { SubChip, SubmissionSection } from './Submissions';
 import { useBoardDrag } from '../ui/useBoardDrag';
@@ -65,6 +66,22 @@ export function Research() {
   const [view, setView] = useState<'board' | 'list'>('board');
 
   const [citeView, setCiteView] = useState<'total' | 'daily'>('total');
+  // the forecast is a per-device preference
+  const [forecast, setForecastRaw] = useState(() => {
+    try {
+      return localStorage.getItem('lifeos:cite-forecast') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const setForecast = (v: boolean) => {
+    setForecastRaw(v);
+    try {
+      localStorage.setItem('lifeos:cite-forecast', v ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
+  };
   const [citeRange, setCiteRange] = useState<'30' | '90' | 'all'>('90');
   // one point per day (carried forward between updates), so the x-axis is real time
   const citeDays = useMemo(() => {
@@ -171,6 +188,11 @@ export function Research() {
           action={
             <div className="row-gap wrap">
               {citeShown.length > 1 && <span className={`num small ${citeGain > 0 ? 'pos' : 'muted'}`}>{citeGain > 0 ? `+${citeGain}` : '±0'}</span>}
+              {citeView === 'total' && (
+                <Button size="sm" variant={forecast ? 'primary' : 'ghost'} icon="trending-up" aria-pressed={forecast} onClick={() => setForecast(!forecast)}>
+                  {L('预测', 'Forecast')}
+                </Button>
+              )}
               <Segmented
                 size="sm"
                 value={citeView}
@@ -196,7 +218,7 @@ export function Research() {
           {citeDays.length < 2 ? (
             <Empty icon="chart" title={L('更新引用数后这里会出现曲线', 'Update citation counts to see a curve')} />
           ) : citeView === 'total' ? (
-            <AreaChart data={log} tone="spirit" height={220} baseline="auto" />
+            forecast ? <CiteForecast days={citeDays} log={s.citationLog} shown={citeShown} byYear={s.scholar.byYear} /> : <AreaChart data={log} tone="spirit" height={220} baseline="auto" />
           ) : (
             <>
               <Columns data={citeBars} tone="spirit" height={220} highlightLast={false} onPick={(i) => setCitePick((v) => (v === i ? null : i))} />

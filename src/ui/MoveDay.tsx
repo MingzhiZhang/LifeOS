@@ -64,7 +64,7 @@ export function MoveDay({ q, compact = false }: { q: Quest; compact?: boolean })
     [addDays(today, 1), L('明天', 'Tomorrow')],
     [addDays(today, 2), L('后天', 'In 2 days')],
     [nextWeek, L('下周', 'Next week')],
-  ];
+  ].filter(([d], i, all) => all.findIndex(([x]) => x === d) === i) as [string, string][]; // on a Sunday, next week is tomorrow: list it once
 
   return (
     <>

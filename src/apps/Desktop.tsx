@@ -5,7 +5,7 @@ import { LifeSettingsModal } from './LifeSettings';
 import { openDay } from './DayXp';
 import { openRoadmap } from './Roadmap';
 import { focusProject, openProject } from './ProjectBoard';
-import { addDays, dayKey, daysBetween, lastNDays, lifeProgress, startOfWeek, weekdayLetters } from '../lib/date';
+import { addDays, dayKey, daysBetween, lastNDays, lifeProgress, parseDay, startOfWeek, weekdayLetters } from '../lib/date';
 import { compact, money, num } from '../lib/format';
 import { useL, useLang } from '../lib/i18n';
 import { open } from '../os/router';
@@ -19,7 +19,7 @@ import { Heatmap, Radar, Sparkline } from '../ui/charts';
 import { Icon } from '../ui/Icon';
 import { Bar, Button, CheckBubble, Chip, Ring } from '../ui/kit';
 import { Odometer } from '../ui/Odometer';
-import { isScheduled, onToday, questDay, weeklyReview } from '../store/links';
+import { isScheduled, laterQuests, onToday, questDay, weeklyReview } from '../store/links';
 import { DueChip } from './goals';
 import { Lineage } from './Lineage';
 import { useStatusLabel } from './Research';
@@ -77,7 +77,8 @@ function DesktopTiles({ dark, hidden, deskRef }: { dark: boolean; hidden: boolea
   // project steps stay in their project until they're due (or pulled in from a plan)
   const top = s.dayPlans[today]?.top ?? [];
   const rank = (id: string) => (top.includes(id) ? top.indexOf(id) : 99);
-  const quests = s.quests.filter((q) => !q.archived && (q.kind === 'daily' ? isScheduled(q, today) : onToday(q, today) && (!q.doneAt || dayKey(q.doneAt) === today))).sort((a, b) => rank(a.id) - rank(b.id));
+  const quests = s.quests.filter((q) => !q.archived && (q.kind === 'daily' ? isScheduled(q, today) : onToday(q, today) && (!q.doneAt || dayKey(q.doneAt) === today))).sort((a, b) => rank(a.id) - rank(b.id) || QUEST_XP[b.difficulty] - QUEST_XP[a.difficulty]); // ★ first, then the most XP
+  const laterSoon = laterQuests(s, today).slice(0, 3); // moved to later days, soonest first
   const dailies = s.quests.filter((q) => isScheduled(q, today));
   const dailyDone = dailies.filter((q) => doneToday.has(q.id)).length;
   // Everything on today's list: recurring quests due today, plus to-dos on Today (made today or
@@ -196,7 +197,6 @@ function DesktopTiles({ dark, hidden, deskRef }: { dark: boolean; hidden: boolea
                 {!done && <DueChip due={q.due} since={q.kind === 'once' ? questDay(q) : undefined} />}
                 <Lineage q={q} compact />
                 {!done && q.kind === 'once' && <MoveDay q={q} compact />}
-                <span className="mq-xp num">+{QUEST_XP[q.difficulty]}</span>
               </li>
             );
           })}
@@ -206,6 +206,19 @@ function DesktopTiles({ dark, hidden, deskRef }: { dark: boolean; hidden: boolea
           <button className="more-link" onClick={() => open('quests')}>
             {L(`还有 ${quests.length - 7} 个 →`, `${quests.length - 7} more →`)}
           </button>
+        )}
+        {laterSoon.length > 0 && (
+          <div className="mq-later">
+            <span className="mq-later-h muted small">{L('以后', 'Later')}</span>
+            <ul>
+              {laterSoon.map((q) => (
+                <li key={q.id}>
+                  <span className="mq-later-day num">{parseDay(q.day!).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { month: 'numeric', day: 'numeric' })}</span>
+                  <span className="mq-title">{q.title}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         <QuickAdd compact />
       </section>

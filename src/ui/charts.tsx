@@ -3,7 +3,7 @@ import type { Attr } from '../store/types';
 import { dayOfWeek, getWeekStart, parseDay } from '../lib/date';
 import { toneVar } from './kit';
 
-function useWidth<T extends HTMLElement>() {
+export function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [w, setW] = useState(0);
   useLayoutEffect(() => {
@@ -18,7 +18,7 @@ function useWidth<T extends HTMLElement>() {
 }
 
 /** Monotone-ish smooth path through points (Catmull-Rom → cubic Bézier, clamped). */
-function smooth(pts: [number, number][]) {
+export function smooth(pts: [number, number][]) {
   if (pts.length < 2) return pts.length ? `M${pts[0][0]},${pts[0][1]}` : '';
   let d = `M${pts[0][0]},${pts[0][1]}`;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -38,7 +38,7 @@ function smooth(pts: [number, number][]) {
   return d;
 }
 
-function niceTicks(max: number, count = 3) {
+export function niceTicks(max: number, count = 3) {
   if (max <= 0) return [0, 1];
   const raw = max / count;
   const mag = 10 ** Math.floor(Math.log10(raw));
@@ -49,7 +49,7 @@ function niceTicks(max: number, count = 3) {
   return out;
 }
 
-const fmtTick = (v: number) => (v >= 10000 ? `${+(v / 1000).toFixed(1)}K` : v.toLocaleString());
+export const fmtTick = (v: number) => (v >= 10000 ? `${+(v / 1000).toFixed(1)}K` : v.toLocaleString());
 
 /* ------------------------------------------------------------------ */
 
