@@ -52,6 +52,10 @@ Three original clay-style companions: **Mochi** (a bouncy orange mochi cat), **B
 - **Day summary**: click your pet → **Day summary**. It reads your day (quests, focus, income, plan progress, mood, body data and upcoming countdowns) and writes a short, fun recap, ending with a **✨ wander** line: starting from something you did today, it drifts to a recent news story, this day in history, a quote or a line of poetry, a romantic or playful thought, some cheering on or a bit of life wisdom, leaning towards different kinds each time (so **Regenerate** gives you a new flavour). Turn on **Go online for inspiration** in Settings → AI and it works with every provider: the browser fetches recent news and "on this day" from Wikipedia, and Claude, OpenAI, Kimi and GLM can also use their own web search. Without a key, the offline summary ends with a hand-picked quote or line of poetry. The text streams in word by word while the pet glows with stars around it; afterwards you can edit it and save it to that day's review with one click. **At midnight** it pops up the day's summary automatically (if you missed it, it offers to write one the next morning), and at 9:30 pm it gently reminds you to review. Both can be turned off. Without AI it writes an offline version.
 - When an app window is open, the pet moves to the side or sits on the Dock so it never covers content; on phones it lives on the Dock. One switch in Settings turns it off.
 
+## Citation forecast
+
+Research → Citations over time → "Forecast": pick a future day and see your actual curve, the fitted curve (drawn back over your history so you can see how the points sit on it), and the projection with an 80% range. The pace blends the last 60 days with the trend of the last few full years (weighted by how reliable each is); the yearly trend also says whether the pace itself is speeding up. The numbers it used and the fit are shown under the chart.
+
 ## The rhythm of a day: morning plan, evening wrap-up, quick capture
 
 - **Morning plan** (☀︎ in the top bar, before 3 pm):
